@@ -4,9 +4,11 @@ import { Icon } from "./Icon.jsx";
 import { Modal } from "./Modal.jsx";
 import { SandipCrest } from "./SharedUI.jsx";
 
+const LOCKED_ROLE = import.meta.env.VITE_PORTAL_ROLE || null;
+
 export function Login({ onSignIn }) {
   const [campus, setCampus] = useState("nashik");
-  const [role, setRole] = useState("student");
+  const [role, setRole] = useState(LOCKED_ROLE === "faculty" ? "faculty" : "student");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -100,7 +102,13 @@ export function Login({ onSignIn }) {
 
           <h1>
             {university.name}
-            <em> ERP Portal</em>
+            <em>
+              {LOCKED_ROLE === "student"
+                ? " Student App"
+                : LOCKED_ROLE === "faculty"
+                  ? " Faculty App"
+                  : " ERP Portal"}
+            </em>
           </h1>
           <p className="brand-sub">
             Centralized academic, examination, fee ledger, and campus operations for{" "}
@@ -157,29 +165,31 @@ export function Login({ onSignIn }) {
             </div>
           </fieldset>
 
-          <fieldset className="switch-group">
-            <legend className="field-label">Sign in as</legend>
-            <div className="role-switch">
-              {[
-                ["student", "Student", "users"],
-                ["faculty", "Faculty / Staff", "id"],
-              ].map(([value, label, icon]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={role === value ? "role active" : "role"}
-                  aria-pressed={role === value}
-                  onClick={() => {
-                    setRole(value);
-                    setError("");
-                  }}
-                >
-                  <Icon name={icon} />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          {!LOCKED_ROLE ? (
+            <fieldset className="switch-group">
+              <legend className="field-label">Sign in as</legend>
+              <div className="role-switch">
+                {[
+                  ["student", "Student", "users"],
+                  ["faculty", "Faculty / Staff", "id"],
+                ].map(([value, label, icon]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={role === value ? "role active" : "role"}
+                    aria-pressed={role === value}
+                    onClick={() => {
+                      setRole(value);
+                      setError("");
+                    }}
+                  >
+                    <Icon name={icon} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
 
           <div className="form-stack">
             <div className="input-group">
@@ -280,14 +290,18 @@ export function Login({ onSignIn }) {
           <div className="demos">
             <p className="demo-heading">Quick Demo Access (local simulation)</p>
             <div className="demo-row">
-              <button type="button" onClick={() => fillDemo("student")}>
-                <strong>Student</strong>
-                <span>student / student123</span>
-              </button>
-              <button type="button" onClick={() => fillDemo("faculty")}>
-                <strong>Faculty</strong>
-                <span>faculty / faculty123</span>
-              </button>
+              {LOCKED_ROLE !== "faculty" ? (
+                <button type="button" onClick={() => fillDemo("student")}>
+                  <strong>Student</strong>
+                  <span>student / student123</span>
+                </button>
+              ) : null}
+              {LOCKED_ROLE !== "student" ? (
+                <button type="button" onClick={() => fillDemo("faculty")}>
+                  <strong>Faculty</strong>
+                  <span>faculty / faculty123</span>
+                </button>
+              ) : null}
             </div>
           </div>
         </form>

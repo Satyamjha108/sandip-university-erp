@@ -4,6 +4,10 @@ A modern, responsive, role-based **University Enterprise Resource Planning (ERP)
 
 **Live Demo:** [https://sandip-university-erp-portal.netlify.app](https://sandip-university-erp-portal.netlify.app)
 
+### Android Apps (.apk — Offline Installers)
+- **Sandip Student App:** [Download `sandip-student-erp.apk`](https://github.com/Satyamjha108/sandip-university-erp/releases/download/v1.0.0/sandip-student-erp.apk) (~121 KB · Student-focused login & full Student Desk)
+- **Sandip Faculty App:** [Download `sandip-faculty-erp.apk`](https://github.com/Satyamjha108/sandip-university-erp/releases/download/v1.0.0/sandip-faculty-erp.apk) (~121 KB · Faculty-focused login & full Faculty / Staff Desk)
+
 ---
 
 ## Demo Credentials
