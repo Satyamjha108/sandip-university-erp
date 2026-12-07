@@ -17,7 +17,20 @@ The sign-in screen includes one-click **Quick Demo Access** buttons, or you can 
 
 ---
 
-## Key Features
+## Why This UI Is Better Than Traditional Campus ERPs
+
+| Area | Typical Legacy University ERP | Sandip University ERP Portal |
+| :--- | :--- | :--- |
+| **Speed & Navigation** | Full page reloads on every click, nested dropdown menus, frequent timeouts. | Instant SPA transitions, clean 6–7 item sidebar, and **`⌘K` / `Ctrl+K` Quick Jump** command palette. |
+| **Mobile & Tablet UX** | Desktop-only tables that overflow or force pinch-zooming on phones. | Responsive layout with slide-over mobile drawer, `48px`-friendly tap targets, and scrollable semantic tables. |
+| **Data Clarity** | Raw attendance counts (`29/40`) with no guidance. | Visual **Attendance Health Ring**, **SGPA Trend Chart**, and automatic **75% buffer math** (*can miss / must attend*). |
+| **Student Planning** | Only displays historical grades after publication. | Built-in **CGPA What-If Simulator** and **T&P Placement Eligibility Checker**. |
+| **Print & PDF Output** | Prints broken page chrome, menus, and sidebars behind documents. | Isolated `@media print` styling prints **only** the Hall Ticket, Fee Receipt, or Payslip cleanly. |
+| **Accessibility & Theme** | Harsh light-only pages with low contrast and poor keyboard support. | System-aware **Light / Dark Mode**, native `<dialog>` modals, and keyboard-navigable tabs and sortable tables. |
+
+---
+
+## What's New & Key Features
 
 ### Student Self-Service Desk
 - **Overview & Academic Pulse:** Live KPI cards, SVG **Attendance Health Ring**, **Semester SGPA Progression Chart** (Sem I–IV), Monday lecture timeline, quick actions, and clickable university circulars.
