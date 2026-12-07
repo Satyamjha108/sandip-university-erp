@@ -147,6 +147,41 @@ export function Icon({ name, className = "" }) {
         <path d="M14 3v6h6M8 13h8M8 17h6" />
       </>
     ),
+    award: (
+      <>
+        <circle cx="12" cy="8" r="5" />
+        <path d="m8.5 13-1.5 8 5-2.5 5 2.5-1.5-8" />
+      </>
+    ),
+    bus: (
+      <>
+        <rect x="4" y="4" width="16" height="14" rx="2" />
+        <path d="M4 10h16M8 18v2M16 18v2M7 14h.01M17 14h.01" />
+      </>
+    ),
+    sliders: (
+      <>
+        <path d="M4 6h16M4 12h16M4 18h16" />
+        <circle cx="9" cy="6" r="2" fill="currentColor" />
+        <circle cx="15" cy="12" r="2" fill="currentColor" />
+        <circle cx="10" cy="18" r="2" fill="currentColor" />
+      </>
+    ),
+    moon: (
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />
+    ),
+    sun: (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </>
+    ),
+    compass: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+      </>
+    ),
   };
 
   return <svg {...common}>{paths[name]}</svg>;

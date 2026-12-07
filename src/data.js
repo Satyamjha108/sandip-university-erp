@@ -11,6 +11,38 @@ export const university = {
   helpline: "erp.support@sandipuniversity.edu.in",
 };
 
+export const campusDetails = {
+  nashik: {
+    examCenter: "Nashik Campus · SOCSE Academic Block",
+    hostelDefault: "Vishwakarma Hostel · B-204",
+    busRoutes: [
+      { route: "Route N-01 · CBS & College Road", pickup: "07:35 AM", campusEta: "08:30 AM", returnTime: "04:45 PM", seats: "12 seats open" },
+      { route: "Route N-04 · Gangapur Road & Satpur", pickup: "07:45 AM", campusEta: "08:35 AM", returnTime: "04:45 PM", seats: "8 seats open" },
+      { route: "Route N-07 · Panchavati & Dwarka", pickup: "07:25 AM", campusEta: "08:30 AM", returnTime: "04:45 PM", seats: "19 seats open" },
+      { route: "Route N-11 · Nashik Road & Jail Road", pickup: "07:15 AM", campusEta: "08:35 AM", returnTime: "04:45 PM", seats: "6 seats open" },
+    ],
+    messMenu: [
+      { day: "Mon", breakfast: "Poha, Jalebi & Tea", lunch: "Paneer Masala, Dal Tadka, Roti, Rice", dinner: "Aloo Gobi, Rajma, Chapati, Gulab Jamun" },
+      { day: "Wed", breakfast: "Idli Sambar & Chutney", lunch: "Chole Bhature, Jeera Rice, Curd", dinner: "Veg Kolhapuri, Dal Fry, Roti, Kheer" },
+      { day: "Fri", breakfast: "Aloo Paratha & Curd", lunch: "Mix Veg, Kadhi Pakora, Steamed Rice", dinner: "Matar Paneer, Dal, Phulka, Fruit Custard" },
+    ],
+  },
+  sijoul: {
+    examCenter: "Sijoul Campus · Engineering Block A",
+    hostelDefault: "Aryabhatta Hostel · C-112",
+    busRoutes: [
+      { route: "Route S-01 · Madhubani Station", pickup: "07:40 AM", campusEta: "08:25 AM", returnTime: "04:30 PM", seats: "15 seats open" },
+      { route: "Route S-03 · Jhanjharpur & Sakri", pickup: "07:30 AM", campusEta: "08:30 AM", returnTime: "04:30 PM", seats: "9 seats open" },
+      { route: "Route S-05 · Darbhanga Town Express", pickup: "07:10 AM", campusEta: "08:35 AM", returnTime: "04:30 PM", seats: "4 seats open" },
+    ],
+    messMenu: [
+      { day: "Mon", breakfast: "Sattu Paratha & Pickle", lunch: "Dal Tadka, Aloo Bhujia, Rice, Roti", dinner: "Paneer Butter Masala, Dal, Chapati" },
+      { day: "Wed", breakfast: "Upma & Coconut Chutney", lunch: "Rajma Chawal, Mix Veg, Salad", dinner: "Chana Masala, Jeera Rice, Roti, Halwa" },
+      { day: "Fri", breakfast: "Chole & Puri", lunch: "Kadhi Rice, Bhindi Fry, Roti", dinner: "Veg Pulao, Raita, Dal Fry, Sweet" },
+    ],
+  },
+};
+
 export const accounts = [
   {
     username: "student",
@@ -30,6 +62,8 @@ export const accounts = [
     campus: "nashik",
     hostel: "Vishwakarma Hostel · B-204",
     cgpa: "8.64",
+    completedCredits: 84,
+    activeBacklogs: 0,
   },
   {
     username: "faculty",
@@ -54,14 +88,14 @@ export const loginServices = [
   { id: "attendance", label: "Attendance & CIA", icon: "calendar" },
   { id: "exams", label: "Exams & Hall Tickets", icon: "check" },
   { id: "fees", label: "Fee Ledger & Pay", icon: "wallet" },
-  { id: "sandipcare", label: "SandipCare Desk", icon: "shield" },
+  { id: "placement", label: "Campus & T&P Cell", icon: "award" },
   { id: "hrms", label: "SIMBA Faculty HRMS", icon: "users" },
 ];
 
 export const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const times = ["09:00", "10:15", "11:30", "14:00", "15:15"];
 
-export const studentCourses = [
+export const initialStudentCourses = [
   {
     code: "CS301",
     name: "Data Structures & Algorithms",
@@ -137,6 +171,7 @@ export const initialAssignments = [
     status: "Pending",
     submissionNote: "",
     submittedAt: "",
+    score: null,
   },
   {
     id: "ASG-102",
@@ -148,6 +183,7 @@ export const initialAssignments = [
     status: "Submitted",
     submissionNote: "github.com/arjunmehta/os-scheduler-sim",
     submittedAt: "05 Dec 2026",
+    score: null,
   },
   {
     id: "ASG-103",
@@ -228,7 +264,7 @@ export const facultyWeek = [
   { day: "Sat", time: "10:15", code: "CS399", name: "Capstone Seminar", room: "Hall C" },
 ];
 
-export const studentAttendance = [
+export const initialStudentAttendance = [
   { code: "CS301", name: "Data Structures & Algorithms", type: "Theory & Lab", held: 42, attended: 38 },
   { code: "CS305", name: "Operating Systems", type: "Theory & Lab", held: 40, attended: 29 },
   { code: "CS310", name: "Database Management Systems", type: "Theory & Lab", held: 36, attended: 34 },
@@ -239,11 +275,26 @@ export const studentAttendance = [
 export const initialCondonationRequests = [
   {
     id: "CND-402",
+    studentName: "Arjun Mehta",
+    prn: "230105130048",
     course: "CS305 · Operating Systems",
     reason: "Inter-University Smart India Hackathon participation (Pune)",
     dates: "18 Nov – 20 Nov 2026",
     classes: 3,
     status: "Approved",
+  },
+];
+
+export const initialGatePasses = [
+  {
+    id: "GP-812",
+    studentName: "Arjun Mehta",
+    prn: "230105130048",
+    hostel: "Vishwakarma Hostel · B-204",
+    destination: "Nashik City (Medical Checkup)",
+    outTime: "08 Dec 2026 · 04:00 PM",
+    returnTime: "08 Dec 2026 · 08:30 PM",
+    status: "Pending Approval",
   },
 ];
 
@@ -286,12 +337,20 @@ export const studentExams = [
   },
 ];
 
-export const studentInternalMarks = [
-  { code: "CS301", name: "Data Structures & Algorithms", cia1: 18, cia2: 19, tw: 9, max: 50 },
-  { code: "CS305", name: "Operating Systems", cia1: 15, cia2: 17, tw: 8, max: 50 },
-  { code: "CS310", name: "Database Management Systems", cia1: 19, cia2: 18, tw: 10, max: 50 },
-  { code: "CS318", name: "Software Engineering & Agile", cia1: 16, cia2: 17, tw: 9, max: 50 },
-  { code: "HS304", name: "Engineering Economics & Ethics", cia1: 18, cia2: 18, tw: 9, max: 50 },
+export const semesterHistory = [
+  { semester: "Sem I", sgpa: 8.12, credits: 20 },
+  { semester: "Sem II", sgpa: 8.45, credits: 21 },
+  { semester: "Sem III", sgpa: 8.76, credits: 21 },
+  { semester: "Sem IV", sgpa: 8.94, credits: 22 },
+];
+
+export const gradePointsMap = [
+  { grade: "O (Outstanding)", points: 10 },
+  { grade: "A+ (Excellent)", points: 9 },
+  { grade: "A (Very Good)", points: 8 },
+  { grade: "B+ (Good)", points: 7 },
+  { grade: "B (Above Avg)", points: 6 },
+  { grade: "C (Pass)", points: 5 },
 ];
 
 export const results = [
@@ -356,6 +415,83 @@ export const initialTransactions = [
     amount: 42000,
     status: "Success",
   },
+];
+
+export const initialPlacementDrives = [
+  {
+    id: "TP-201",
+    company: "TCS Digital & Prime",
+    role: "Systems Engineer / SDE Intern",
+    ctc: "7.0 – 9.0 LPA",
+    minCgpa: 6.5,
+    deadline: "15 Dec 2026",
+    mode: "On-Campus · Nashik",
+    applied: true,
+  },
+  {
+    id: "TP-204",
+    company: "Infosys Specialist Programmer",
+    role: "Summer Internship + PPO",
+    ctc: "9.5 LPA",
+    minCgpa: 7.5,
+    deadline: "18 Dec 2026",
+    mode: "Virtual + On-Campus",
+    applied: false,
+  },
+  {
+    id: "TP-209",
+    company: "Capgemini Exceller",
+    role: "Software Analyst Trainee",
+    ctc: "5.75 LPA",
+    minCgpa: 6.0,
+    deadline: "22 Dec 2026",
+    mode: "On-Campus · Nashik",
+    applied: false,
+  },
+  {
+    id: "TP-212",
+    company: "NVIDIA Graphics Pune",
+    role: "Systems Software Intern",
+    ctc: "₹45,000 / month",
+    minCgpa: 8.8,
+    deadline: "20 Dec 2026",
+    mode: "Pune / Hybrid",
+    applied: false,
+  },
+];
+
+export const initialLibraryBooks = [
+  {
+    isbn: "978-0262046305",
+    title: "Introduction to Algorithms (CLRS, 4th Ed.)",
+    author: "Cormen, Leiserson, Rivest, Stein",
+    dueDate: "14 Dec 2026",
+    shelf: "CS-04 · Rack 12",
+    renewed: 0,
+  },
+  {
+    isbn: "978-1119800361",
+    title: "Operating System Concepts (10th Ed.)",
+    author: "Silberschatz, Galvin, Gagne",
+    dueDate: "18 Dec 2026",
+    shelf: "CS-02 · Rack 05",
+    renewed: 1,
+  },
+  {
+    isbn: "978-0078022159",
+    title: "Database System Concepts (7th Ed.)",
+    author: "Korth, Sudarshan",
+    dueDate: "21 Dec 2026",
+    shelf: "CS-09 · Rack 02",
+    renewed: 0,
+  },
+];
+
+export const academicCalendar = [
+  { date: "10 Dec 2026", event: "Last date for Examination Fee & Condonation submission", tag: "Deadline" },
+  { date: "12 Dec 2026", event: "Winter 2026 End-Semester Examinations commence", tag: "Examination" },
+  { date: "24 Dec 2026", event: "Winter Vacation begins for Undergraduate Programs", tag: "Break" },
+  { date: "04 Jan 2027", event: "Even Semester (2026–27) Registration & Classes reopen", tag: "Academic" },
 ];
 
 export const initialDocRequests = [
@@ -488,6 +624,12 @@ export const initialFacultyCIA = {
     { roll: "230105130071", name: "Meera Iyer", cia1: 19, cia2: 18, tw: 9 },
   ],
 };
+
+export const initialOtherCIA = [
+  { code: "CS310", name: "Database Management Systems", cia1: 19, cia2: 18, tw: 10, max: 50 },
+  { code: "CS318", name: "Software Engineering & Agile", cia1: 16, cia2: 17, tw: 9, max: 50 },
+  { code: "HS304", name: "Engineering Economics & Ethics", cia1: 18, cia2: 18, tw: 9, max: 50 },
+];
 
 export const initialAdvisees = [
   {

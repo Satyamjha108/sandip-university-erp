@@ -17,10 +17,21 @@ export function FacultyDesk({
   user,
   section,
   onNavigate,
+  courses,
+  setCourses,
+  assignments,
+  setAssignments,
+  setStudentAttendance,
   rosters,
   setRosters,
   ciaMarks,
   setCiaMarks,
+  publishedCia,
+  setPublishedCia,
+  condonations,
+  setCondonations,
+  gatePasses,
+  setGatePasses,
   advisees,
   setAdvisees,
   leaveBalances,
@@ -31,6 +42,7 @@ export function FacultyDesk({
 }) {
   const [acadTab, setAcadTab] = useState("timetable");
   const [examTab, setExamTab] = useState("duties");
+  const [recordsTab, setRecordsTab] = useState("advisees");
 
   // Attendance controls
   const [attCourse, setAttCourse] = useState("CS301");
@@ -40,7 +52,6 @@ export function FacultyDesk({
 
   // CIA marks controls
   const [ciaCourse, setCiaCourse] = useState("CS301");
-  const [publishedCourses, setPublishedCourses] = useState({});
 
   // Advisees filter + modal
   const [advQuery, setAdvQuery] = useState("");
@@ -48,15 +59,11 @@ export function FacultyDesk({
   const [selectedAdvisee, setSelectedAdvisee] = useState(null);
   const [mentorDraft, setMentorDraft] = useState("");
 
-  // Course material upload modal
-  const [courseMaterials, setCourseMaterials] = useState({
-    CS301: ["Unit 4: Balanced Search Trees & AVL (PDF)"],
-    CS305: ["Unit 3: Deadlocks & Banker's Algorithm (PDF)"],
-    CS310: ["Unit 5: BCNF & Concurrency Control (PDF)"],
-    CS399: ["Capstone Review Rubric 2026 (DOCX)"],
-  });
+  // Course material upload + assignment grading modals
   const [uploadCourse, setUploadCourse] = useState(null);
   const [materialTitle, setMaterialTitle] = useState("");
+  const [gradeTarget, setGradeTarget] = useState(null);
+  const [gradeScore, setGradeScore] = useState("18");
 
   // Notices & HRMS modals
   const [activeNotice, setActiveNotice] = useState(null);
@@ -71,6 +78,11 @@ export function FacultyDesk({
   const activeRoster = rosters[attCourse] || [];
   const presentCount = activeRoster.filter((s) => s.present).length;
 
+  const pendingApprovals =
+    condonations.filter((c) => c.status === "Pending Review").length +
+    gatePasses.filter((g) => g.status === "Pending Approval").length;
+  const ungradedCount = assignments.filter((a) => a.status === "Submitted").length;
+
   // Overview
   if (section === "overview") {
     const totalStudents = facultyCourses.reduce((sum, c) => sum + c.students, 0);
@@ -81,7 +93,12 @@ export function FacultyDesk({
         <div className="stat-grid">
           <Stat label="Courses Assigned" value={String(facultyCourses.length)} hint={user.department} />
           <Stat label="Students on Roll" value={String(totalStudents)} hint="Across Sem V & VII" />
-          <Stat label="Pending Exam Duty" value="1" hint="CS305 paper due 10 Dec" tone="warn" />
+          <Stat
+            label="Pending Approvals"
+            value={String(pendingApprovals + ungradedCount)}
+            hint={`${pendingApprovals} requests · ${ungradedCount} submissions`}
+            tone={pendingApprovals + ungradedCount > 0 ? "warn" : "good"}
+          />
           <Stat label="Leave Balance" value={`${totalLeaveAvail} days`} hint="SIMBA-HRMS synced" tone="good" />
         </div>
 
@@ -89,7 +106,7 @@ export function FacultyDesk({
           <div>
             <h2>Faculty Desk Shortcuts</h2>
             <p className="muted-copy">
-              Current sheet: {attCourse} ({presentCount}/{activeRoster.length} present)
+              Active attendance sheet: {attCourse} ({presentCount}/{activeRoster.length} present)
             </p>
           </div>
           <div className="button-row wrap">
@@ -108,9 +125,16 @@ export function FacultyDesk({
               <Icon name="check" />
               Enter CIA Marks
             </button>
-            <button type="button" className="quiet" onClick={() => onNavigate("records")}>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setRecordsTab("approvals");
+                onNavigate("records");
+              }}
+            >
               <Icon name="users" />
-              Mentor Advisees ({advisees.length})
+              Approvals ({pendingApprovals})
             </button>
             <button type="button" className="quiet" onClick={() => onNavigate("hrms")}>
               <Icon name="briefcase" />
@@ -197,7 +221,7 @@ export function FacultyDesk({
     );
   }
 
-  // Academics & Materials
+  // Academics, Lecture Notes & Assignment Grading
   if (section === "academics") {
     return (
       <div className="stack">
@@ -205,6 +229,7 @@ export function FacultyDesk({
           tabs={[
             { id: "timetable", label: "Teaching Timetable" },
             { id: "courses", label: `Courses & Lecture Notes (${facultyCourses.length})` },
+            { id: "submissions", label: `Assignment Grading (${ungradedCount} New)` },
           ]}
           active={acadTab}
           onChange={setAcadTab}
@@ -213,10 +238,15 @@ export function FacultyDesk({
 
         {acadTab === "timetable" ? (
           <WeekTable entries={facultyWeek} caption="Faculty Teaching Timetable" activeDay="Mon" />
-        ) : (
+        ) : null}
+
+        {acadTab === "courses" ? (
           <div className="card-grid two-col">
             {facultyCourses.map((course) => {
-              const mats = courseMaterials[course.code] || [];
+              const sharedCourse = courses.find((c) => c.code === course.code);
+              const mats = sharedCourse?.materials || [
+                { title: "Course Syllabus & Rubric (PDF)", type: "PDF · 820 KB", updated: "28 Nov 2026" },
+              ];
               return (
                 <article key={course.code} className="panel course-card">
                   <div className="panel-head compact">
@@ -242,9 +272,12 @@ export function FacultyDesk({
                       </button>
                     </div>
                     <ul className="material-list" role="list">
-                      {mats.map((title) => (
-                        <li key={title}>
-                          <span>{title}</span>
+                      {mats.map((m) => (
+                        <li key={m.title}>
+                          <div>
+                            <strong>{m.title}</strong>
+                            <small>{m.type} · {m.updated}</small>
+                          </div>
                           <Pill tone="good">Live</Pill>
                         </li>
                       ))}
@@ -254,7 +287,51 @@ export function FacultyDesk({
               );
             })}
           </div>
-        )}
+        ) : null}
+
+        {acadTab === "submissions" ? (
+          <div className="stack">
+            {assignments.map((asg) => (
+              <article key={asg.id} className="list-row">
+                <div>
+                  <span className="code">{asg.courseCode} · {asg.courseName}</span>
+                  <h3>{asg.title}</h3>
+                  <p>
+                    Student: <strong>Arjun Mehta</strong> (<span className="mono">230105130048</span>) · Due {asg.due}
+                  </p>
+                  {asg.submissionNote ? (
+                    <small className="mono">Submitted: {asg.submissionNote}</small>
+                  ) : null}
+                </div>
+                <div className="button-row">
+                  <Pill
+                    tone={
+                      asg.status === "Graded"
+                        ? "good"
+                        : asg.status === "Submitted"
+                        ? "warn"
+                        : "neutral"
+                    }
+                  >
+                    {asg.status === "Graded" ? `Graded · ${asg.score}/${asg.maxMarks}` : asg.status}
+                  </Pill>
+                  {asg.status === "Submitted" || asg.status === "Graded" ? (
+                    <button
+                      type="button"
+                      className="primary slim"
+                      onClick={() => {
+                        setGradeTarget(asg);
+                        setGradeScore(String(asg.score ?? 18));
+                      }}
+                    >
+                      {asg.status === "Graded" ? "Update Grade" : "Grade"}
+                    </button>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : null}
 
         <Modal
           open={Boolean(uploadCourse)}
@@ -267,11 +344,19 @@ export function FacultyDesk({
             onSubmit={(e) => {
               e.preventDefault();
               if (!materialTitle.trim()) return;
-              setCourseMaterials((prev) => ({
-                ...prev,
-                [uploadCourse.code]: [materialTitle.trim(), ...(prev[uploadCourse.code] || [])],
-              }));
-              onToast(`Published "${materialTitle.trim()}" to ${uploadCourse.code} students`);
+              const newMat = {
+                title: materialTitle.trim(),
+                type: "PDF · 1.4 MB",
+                updated: "07 Dec 2026",
+              };
+              setCourses((prev) =>
+                prev.map((c) =>
+                  c.code === uploadCourse.code
+                    ? { ...c, materials: [newMat, ...c.materials] }
+                    : c
+                )
+              );
+              onToast(`Published "${newMat.title}" — now visible in Student LMS!`);
               setUploadCourse(null);
             }}
           >
@@ -298,6 +383,56 @@ export function FacultyDesk({
             </div>
           </form>
         </Modal>
+
+        <Modal
+          open={Boolean(gradeTarget)}
+          onClose={() => setGradeTarget(null)}
+          title={`Grade Submission · ${gradeTarget?.courseCode || ""}`}
+          subtitle={gradeTarget?.title}
+        >
+          {gradeTarget ? (
+            <form
+              className="modal-stack"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const scoreNum = Math.max(0, Math.min(gradeTarget.maxMarks, Number(gradeScore) || 0));
+                setAssignments((prev) =>
+                  prev.map((a) =>
+                    a.id === gradeTarget.id ? { ...a, status: "Graded", score: scoreNum } : a
+                  )
+                );
+                onToast(`Awarded ${scoreNum}/${gradeTarget.maxMarks} — synced to Student Portal`);
+                setGradeTarget(null);
+              }}
+            >
+              <div className="hint-banner">
+                <strong>Submission:</strong>
+                <span className="mono">{gradeTarget.submissionNote}</span>
+              </div>
+              <div className="input-group">
+                <label htmlFor={`${cid}-gscore`} className="input-label">
+                  Marks (out of {gradeTarget.maxMarks})
+                </label>
+                <div className="field">
+                  <input
+                    id={`${cid}-gscore`}
+                    type="number"
+                    min="0"
+                    max={gradeTarget.maxMarks}
+                    autoFocus
+                    required
+                    value={gradeScore}
+                    onChange={(e) => setGradeScore(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="quiet" onClick={() => setGradeTarget(null)}>Cancel</button>
+                <button type="submit" className="primary slim">Save Grade</button>
+              </div>
+            </form>
+          ) : null}
+        </Modal>
       </div>
     );
   }
@@ -315,6 +450,26 @@ export function FacultyDesk({
         [attCourse]: updater(prev[attCourse] || []),
       }));
     };
+
+    function handleSaveSession() {
+      const arjun = activeRoster.find((s) => s.roll === "230105130048");
+      if (arjun) {
+        setStudentAttendance((prev) =>
+          prev.map((row) =>
+            row.code === attCourse
+              ? {
+                  ...row,
+                  held: row.held + 1,
+                  attended: row.attended + (arjun.present ? 1 : 0),
+                }
+              : row
+          )
+        );
+      }
+      onToast(
+        `Saved ${attType} sheet for ${attCourse} (${attDate}): ${presentCount}/${activeRoster.length} present. Student records updated.`
+      );
+    }
 
     return (
       <div className="stack">
@@ -395,13 +550,9 @@ export function FacultyDesk({
             <button
               type="button"
               className="primary slim"
-              onClick={() =>
-                onToast(
-                  `Saved ${attType} attendance for ${attCourse} (${attDate}): ${presentCount}/${activeRoster.length} present.`
-                )
-              }
+              onClick={handleSaveSession}
             >
-              Save Attendance
+              Save Session
             </button>
           </div>
         </div>
@@ -475,7 +626,7 @@ export function FacultyDesk({
   // Examination & CIA Marks Entry
   if (section === "examination") {
     const ciaRows = ciaMarks[ciaCourse] || [];
-    const isPublished = Boolean(publishedCourses[ciaCourse]);
+    const isPublished = publishedCia[ciaCourse] !== false;
 
     const updateScore = (roll, field, max, raw) => {
       const parsed = raw === "" ? 0 : Math.max(0, Math.min(max, Number(raw) || 0));
@@ -529,14 +680,17 @@ export function FacultyDesk({
                   <option value="CS305">CS305 · Operating Systems</option>
                 </select>
                 <Pill tone={isPublished ? "good" : "warn"}>
-                  {isPublished ? "Published to COE" : "Draft Mode"}
+                  {isPublished ? "Published to Students" : "Draft Mode"}
                 </Pill>
               </div>
               <div className="button-row">
                 <button
                   type="button"
                   className="quiet"
-                  onClick={() => onToast(`Saved CIA draft for ${ciaCourse}`)}
+                  onClick={() => {
+                    setPublishedCia((prev) => ({ ...prev, [ciaCourse]: false }));
+                    onToast(`Saved ${ciaCourse} CIA marks as draft`);
+                  }}
                 >
                   Save Draft
                 </button>
@@ -544,8 +698,8 @@ export function FacultyDesk({
                   type="button"
                   className="primary slim"
                   onClick={() => {
-                    setPublishedCourses((prev) => ({ ...prev, [ciaCourse]: true }));
-                    onToast(`Published ${ciaCourse} internal marks to Controller of Examinations.`);
+                    setPublishedCia((prev) => ({ ...prev, [ciaCourse]: true }));
+                    onToast(`Published ${ciaCourse} internal marks — visible to students now.`);
                   }}
                 >
                   Publish Marks
@@ -624,7 +778,7 @@ export function FacultyDesk({
     );
   }
 
-  // Student Records & Mentoring
+  // Mentor Advisees & Student Approvals
   if (section === "records") {
     const filteredAdvisees = advisees.filter((student) => {
       const matchesQuery = `${student.name} ${student.roll}`
@@ -666,50 +820,178 @@ export function FacultyDesk({
 
     return (
       <div className="stack">
-        <div className="panel-head">
-          <search className="search-grow">
-            <div className="search">
-              <Icon name="search" />
-              <label htmlFor={`${cid}-advsearch`} className="sr">
-                Search advisees by name or PRN
-              </label>
-              <input
-                id={`${cid}-advsearch`}
-                type="search"
-                placeholder="Search advisee by name or PRN..."
-                value={advQuery}
-                onChange={(e) => setAdvQuery(e.target.value)}
-              />
-            </div>
-          </search>
-          <div className="button-row wrap">
-            {["All", "Good", "Watch", "Low"].map((st) => (
-              <button
-                key={st}
-                type="button"
-                className={standingFilter === st ? "primary slim" : "quiet"}
-                aria-pressed={standingFilter === st}
-                onClick={() => setStandingFilter(st)}
-              >
-                {st}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <p className="muted-copy">Click any student PRN to open their mentoring log and contact details.</p>
-
-        <SortableTable
-          caption="Assigned Faculty Mentor Advisees"
-          columns={columns}
-          rows={filteredAdvisees}
-          rowKey="roll"
-          defaultSortKey="roll"
-          onRowClick={(row) => {
-            setSelectedAdvisee(row);
-            setMentorDraft(row.mentorNote || "");
-          }}
+        <TabBar
+          tabs={[
+            { id: "advisees", label: `Mentor Advisees (${advisees.length})` },
+            { id: "approvals", label: `Student Approvals (${pendingApprovals} Pending)` },
+          ]}
+          active={recordsTab}
+          onChange={setRecordsTab}
+          label="Mentoring and student approval tabs"
         />
+
+        {recordsTab === "advisees" ? (
+          <div className="stack">
+            <div className="panel-head">
+              <search className="search-grow">
+                <div className="search">
+                  <Icon name="search" />
+                  <label htmlFor={`${cid}-advsearch`} className="sr">
+                    Search advisees by name or PRN
+                  </label>
+                  <input
+                    id={`${cid}-advsearch`}
+                    type="search"
+                    placeholder="Search advisee by name or PRN..."
+                    value={advQuery}
+                    onChange={(e) => setAdvQuery(e.target.value)}
+                  />
+                </div>
+              </search>
+              <div className="button-row wrap">
+                {["All", "Good", "Watch", "Low"].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={standingFilter === st ? "primary slim" : "quiet"}
+                    aria-pressed={standingFilter === st}
+                    onClick={() => setStandingFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <p className="muted-copy">Click any student PRN to open their mentoring log and contact details.</p>
+
+            <SortableTable
+              caption="Assigned Faculty Mentor Advisees"
+              columns={columns}
+              rows={filteredAdvisees}
+              rowKey="roll"
+              defaultSortKey="roll"
+              onRowClick={(row) => {
+                setSelectedAdvisee(row);
+                setMentorDraft(row.mentorNote || "");
+              }}
+            />
+          </div>
+        ) : (
+          <div className="stack">
+            <article className="panel">
+              <h2>Attendance Condonation Requests</h2>
+              <div className="stack compact-stack">
+                {condonations.map((req) => (
+                  <div key={req.id} className="sub-row">
+                    <div>
+                      <span className="code">{req.id} · {req.studentName || "Arjun Mehta"} · {req.course}</span>
+                      <strong>{req.reason}</strong>
+                      <small>{req.dates} · {req.classes} classes</small>
+                    </div>
+                    <div className="button-row wrap">
+                      <Pill
+                        tone={
+                          req.status === "Approved"
+                            ? "good"
+                            : req.status === "Declined"
+                            ? "bad"
+                            : "warn"
+                        }
+                      >
+                        {req.status}
+                      </Pill>
+                      {req.status === "Pending Review" ? (
+                        <>
+                          <button
+                            type="button"
+                            className="primary slim"
+                            onClick={() => {
+                              setCondonations((prev) =>
+                                prev.map((c) => (c.id === req.id ? { ...c, status: "Approved" } : c))
+                              );
+                              onToast(`Approved condonation ${req.id}`);
+                            }}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            className="quiet small-btn"
+                            onClick={() => {
+                              setCondonations((prev) =>
+                                prev.map((c) => (c.id === req.id ? { ...c, status: "Declined" } : c))
+                              );
+                              onToast(`Declined condonation ${req.id}`);
+                            }}
+                          >
+                            Decline
+                          </button>
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </article>
+
+            <article className="panel">
+              <h2>Hostel Gate Pass / Outpass Requests</h2>
+              <div className="stack compact-stack">
+                {gatePasses.map((gp) => (
+                  <div key={gp.id} className="sub-row">
+                    <div>
+                      <span className="code">{gp.id} · {gp.studentName} ({gp.prn})</span>
+                      <strong>{gp.destination}</strong>
+                      <small>{gp.hostel} · Out: {gp.outTime} · Return: {gp.returnTime}</small>
+                    </div>
+                    <div className="button-row wrap">
+                      <Pill
+                        tone={
+                          gp.status === "Approved"
+                            ? "good"
+                            : gp.status === "Rejected"
+                            ? "bad"
+                            : "warn"
+                        }
+                      >
+                        {gp.status}
+                      </Pill>
+                      {gp.status === "Pending Approval" ? (
+                        <>
+                          <button
+                            type="button"
+                            className="primary slim"
+                            onClick={() => {
+                              setGatePasses((prev) =>
+                                prev.map((g) => (g.id === gp.id ? { ...g, status: "Approved" } : g))
+                              );
+                              onToast(`Approved Gate Pass ${gp.id} for ${gp.studentName}`);
+                            }}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            className="quiet small-btn"
+                            onClick={() => {
+                              setGatePasses((prev) =>
+                                prev.map((g) => (g.id === gp.id ? { ...g, status: "Rejected" } : g))
+                              );
+                              onToast(`Rejected Gate Pass ${gp.id}`);
+                            }}
+                          >
+                            Reject
+                          </button>
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </div>
+        )}
 
         <Modal
           open={Boolean(selectedAdvisee)}
