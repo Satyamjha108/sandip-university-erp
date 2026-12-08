@@ -58,7 +58,13 @@ export function Portal({ user, onSignOut }) {
   const [themeMode, setThemeMode] = useState(getStoredTheme);
   const [toast, setToast] = useState("");
 
-  const { state, updateField, resetAll } = useErpStore();
+  const { state, updateField, resetAll, syncBackend } = useErpStore();
+  const syncLabel =
+    syncBackend === "mongodb"
+      ? "MongoDB Synced"
+      : syncBackend === "netlify-blobs"
+        ? "Live Cloud Sync"
+        : "Offline Cache";
 
   const navId = useId();
   const pageTitle = nav.find((item) => item.id === section)?.label || "Overview";
@@ -310,6 +316,11 @@ export function Portal({ user, onSignOut }) {
           </div>
 
           <div className="topbar-right">
+            <span className="sync-chip" title="Real-time backend synchronization status">
+              <span className="dot" aria-hidden="true" />
+              <span>{syncLabel}</span>
+            </span>
+
             <button
               type="button"
               className="quiet cmd-trigger"

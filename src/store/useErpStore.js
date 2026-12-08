@@ -65,6 +65,7 @@ function loadStore() {
 
 export function useErpStore() {
   const [state, setState] = useState(loadStore);
+  const [syncBackend, setSyncBackend] = useState("local");
   const apiAvailableRef = useRef(false);
   const dirtyUntilRef = useRef(0);
 
@@ -90,6 +91,7 @@ export function useErpStore() {
         const data = await res.json();
         if (active && data?.state) {
           apiAvailableRef.current = true;
+          if (data.database) setSyncBackend(data.database);
           setState((prev) => ({ ...prev, ...data.state }));
         }
       } catch {
@@ -133,5 +135,5 @@ export function useErpStore() {
     fetch(apiUrl("/api/erp/reset"), { method: "POST" }).catch(() => {});
   }
 
-  return { state, updateField, resetAll };
+  return { state, updateField, resetAll, syncBackend };
 }
