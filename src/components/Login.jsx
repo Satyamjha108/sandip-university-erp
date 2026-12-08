@@ -135,6 +135,7 @@ export function Login({ onSignIn }) {
           <footer>
             <span>© {new Date().getFullYear()} {university.name}</span>
             <span>Helpline · {university.helpline}</span>
+            <a href="./downloads/sandip-erp.apk" download="sandip-erp.apk" style={{ color: "inherit", fontWeight: 700 }}>📱 Android App (.apk)</a>
           </footer>
         </div>
 
