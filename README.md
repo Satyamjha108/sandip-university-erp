@@ -10,6 +10,12 @@ A modern, responsive, role-based **University Enterprise Resource Planning (ERP)
 
 ---
 
+## Screenshots & Preview
+
+![ERP Portal Preview](assets/preview.png)
+
+---
+
 ## Demo Credentials
 
 The sign-in screen includes one-click **Quick Demo Access** buttons, or you can enter these credentials manually (supports Nashik & Sijoul campus selection):
@@ -73,27 +79,35 @@ The sign-in screen includes one-click **Quick Demo Access** buttons, or you can 
 ## Project Structure
 
 ```text
+├── android/              # Android APK wrapper projects
+├── data/                 # Campus seed & mock datasets
+├── lib/                  # Shared backend / persistence helpers
+├── netlify/              # Netlify serverless functions
+├── public/               # Static public assets & APK downloads
+├── src/
+│   ├── App.jsx
+│   ├── main.jsx
+│   ├── data.js
+│   ├── styles.css
+│   ├── store/
+│   │   └── useErpStore.js
+│   └── components/
+│       ├── CommandPalette.jsx
+│       ├── FacultyDesk.jsx
+│       ├── Icon.jsx
+│       ├── Login.jsx
+│       ├── Modal.jsx
+│       ├── Portal.jsx
+│       ├── SharedUI.jsx
+│       ├── SortableTable.jsx
+│       ├── StudentDesk.jsx
+│       └── Visuals.jsx
 ├── index.html
 ├── netlify.toml
 ├── package.json
-└── src/
-    ├── App.jsx
-    ├── main.jsx
-    ├── data.js
-    ├── styles.css
-    ├── store/
-    │   └── useErpStore.js
-    └── components/
-        ├── CommandPalette.jsx
-        ├── FacultyDesk.jsx
-        ├── Icon.jsx
-        ├── Login.jsx
-        ├── Modal.jsx
-        ├── Portal.jsx
-        ├── SharedUI.jsx
-        ├── SortableTable.jsx
-        ├── StudentDesk.jsx
-        └── Visuals.jsx
+├── server.js
+├── vite.config.js
+└── LICENSE
 ```
 
 ---
