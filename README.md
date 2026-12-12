@@ -2,7 +2,7 @@
 
 A modern, responsive, role-based **University Enterprise Resource Planning (ERP)** web application inspired by the Sandip University digital ecosystem (Nashik & Sijoul campuses). Built with React 19 and Vite, it replaces clunky legacy college portals with an instant, accessible, mobile-ready self-service interface for **Students** and **Faculty / Staff**.
 
-**Live Demo:** [https://sandip-university-erp-portal.netlify.app](https://sandip-university-erp-portal.netlify.app)
+**Live Demo:** [https://satyamjha108.github.io/sandip-university-erp/](https://satyamjha108.github.io/sandip-university-erp/)
 
 ### Android Apps (.apk — Offline Installers)
 - **Sandip Student App:** [Download `sandip-student-erp.apk`](https://github.com/Satyamjha108/sandip-university-erp/releases/download/v1.0.0/sandip-student-erp.apk) (~121 KB · Student-focused login & full Student Desk)
