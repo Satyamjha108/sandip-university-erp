@@ -33,9 +33,9 @@ export function AttendanceRing({ value, label = "Overall Attendance", size = 122
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={isSafe ? "var(--green)" : "var(--amber)"}
+          stroke={isSafe ? "var(--sage)" : "var(--accent)"}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
@@ -107,18 +107,26 @@ export function SgpaChart({ data }) {
           stroke="var(--line)"
           strokeWidth="1"
         />
-        <path d={areaPath} fill="var(--crimson-soft)" opacity="0.75" />
+        <path d={areaPath} fill="var(--accent-soft)" />
         <polyline
           fill="none"
-          stroke="var(--crimson)"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          stroke="var(--accent)"
+          strokeWidth="2"
+          strokeLinecap="butt"
+          strokeLinejoin="miter"
           points={polyline}
         />
         {points.map((p) => (
           <g key={p.semester}>
-            <circle cx={p.x} cy={p.y} r="4.5" fill="var(--card)" stroke="var(--crimson)" strokeWidth="2.5" />
+            <rect
+              x={p.x - 4}
+              y={p.y - 4}
+              width="8"
+              height="8"
+              fill="var(--bg-plane)"
+              stroke="var(--accent)"
+              strokeWidth="2"
+            />
             <text x={p.x} y={p.y - 10} textAnchor="middle" className="chart-val">
               {p.sgpa.toFixed(2)}
             </text>
@@ -174,8 +182,8 @@ export function QrCodeSvg({ seed = "SU-230105130048", size = 76 }) {
       aria-label={`Verification QR code for ${seed}`}
       className="qr-svg"
     >
-      <rect width={cells} height={cells} fill="white" />
-      <g fill="#111827">{grid}</g>
+      <rect width={cells} height={cells} fill="#eae6dc" />
+      <g fill="#11110e">{grid}</g>
     </svg>
   );
 }

@@ -27,35 +27,20 @@ const facultyNav = [
   { id: "hrms", label: "HRMS & Leave", icon: "briefcase" },
 ];
 
-function getStoredTheme() {
-  try {
-    const val = localStorage.getItem("color-scheme");
-    return val === "light" || val === "dark" ? val : "system";
-  } catch {
-    return "system";
-  }
-}
-
-function applyThemeMeta(mode) {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  const content = mode === "light" || mode === "dark" ? mode : "light dark";
-  if (meta) meta.setAttribute("content", content);
-  try {
-    if (mode === "system") localStorage.removeItem("color-scheme");
-    else localStorage.setItem("color-scheme", mode);
-  } catch {
-    // ignore
-  }
-}
-
-export function Portal({ user, onSignOut }) {
+export function Portal({
+  user,
+  onSignOut,
+  themeMode = "system",
+  resolvedTheme = "dark",
+  onThemeChange,
+  onToggleTheme,
+}) {
   const nav = user.role === "faculty" ? facultyNav : studentNav;
   const [section, setSection] = useState("overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
-  const [themeMode, setThemeMode] = useState(getStoredTheme);
   const [toast, setToast] = useState("");
 
   const { state, updateField, resetAll, syncBackend } = useErpStore();
@@ -102,18 +87,6 @@ export function Portal({ user, onSignOut }) {
   }, []);
 
   useEffect(() => {
-    const onStorage = (event) => {
-      if (event.key === "color-scheme") {
-        const next = getStoredTheme();
-        setThemeMode(next);
-        applyThemeMeta(next);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  useEffect(() => {
     if (!toast) return undefined;
     const timer = setTimeout(() => setToast(""), 4500);
     return () => clearTimeout(timer);
@@ -132,8 +105,7 @@ export function Portal({ user, onSignOut }) {
   }
 
   function handleThemeChange(mode) {
-    setThemeMode(mode);
-    applyThemeMeta(mode);
+    onThemeChange?.(mode);
   }
 
   const commandItems = useMemo(() => {
@@ -331,6 +303,17 @@ export function Portal({ user, onSignOut }) {
               <kbd className="kbd">⌘K</kbd>
             </button>
 
+            {onToggleTheme ? (
+              <button
+                type="button"
+                className="theme-btn"
+                aria-label={resolvedTheme === "dark" ? "Switch to warm paper theme" : "Switch to dark theme"}
+                onClick={onToggleTheme}
+              >
+                {resolvedTheme === "dark" ? "Paper" : "Dark"}
+              </button>
+            ) : null}
+
             <button
               type="button"
               className="notif-btn"
@@ -423,6 +406,17 @@ export function Portal({ user, onSignOut }) {
           )}
         </main>
 
+        <footer className="erp-footer">
+          <span className="mono">
+            {university.name} ERP / {university.session}
+          </span>
+          <nav aria-label="Site links">
+            <a href="https://satyamkumar.me/" rel="noopener noreferrer">satyamkumar.me</a>
+            <a href="https://satyamkumar.me/privacy.html" rel="noopener noreferrer">Privacy</a>
+            <a href="https://satyamkumar.me/terms.html" rel="noopener noreferrer">Terms</a>
+          </nav>
+        </footer>
+
         {toast ? (
           <div className="toast" role="status" aria-live="polite">
             <span>{toast}</span>
@@ -476,9 +470,9 @@ export function Portal({ user, onSignOut }) {
             <legend className="input-label">Color Scheme</legend>
             <div className="radio-stack">
               {[
-                { id: "system", label: "System Default (Auto)" },
-                { id: "light", label: "Light Mode" },
-                { id: "dark", label: "Dark Mode" },
+                { id: "system", label: "System Default" },
+                { id: "light", label: "Warm Paper (Light)" },
+                { id: "dark", label: "Obsidian (Dark)" },
               ].map((opt) => (
                 <label key={opt.id} className="radio-card">
                   <input

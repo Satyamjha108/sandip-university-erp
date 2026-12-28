@@ -66,7 +66,7 @@ export function WeekTable({ entries, caption, activeDay = "" }) {
                         <small>{entry.room}</small>
                       </span>
                     ) : (
-                      <span className="empty-slot">—</span>
+                      <span className="empty-slot">-</span>
                     )}
                   </td>
                 );

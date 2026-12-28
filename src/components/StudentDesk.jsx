@@ -664,7 +664,7 @@ export function StudentDesk({
 
     const sgpaCredits = filteredResults.reduce((sum, r) => sum + r.credits, 0);
     const sgpaPoints = filteredResults.reduce((sum, r) => sum + r.credits * r.points, 0);
-    const computedGpa = sgpaCredits ? (sgpaPoints / sgpaCredits).toFixed(2) : "—";
+    const computedGpa = sgpaCredits ? (sgpaPoints / sgpaCredits).toFixed(2) : "N/A";
 
     const sem5Credits = courses.reduce((sum, c) => sum + c.credits, 0);
     const sem5Points = courses.reduce(
@@ -1105,7 +1105,7 @@ export function StudentDesk({
                 <article key={drive.id} className="list-row">
                   <div>
                     <span className="code">{drive.id} · {drive.mode} · Min {drive.minCgpa} CGPA</span>
-                    <h3>{drive.company} — {drive.role}</h3>
+                    <h3>{drive.company}: {drive.role}</h3>
                     <p>Package: <strong>{drive.ctc}</strong> · Apply before {drive.deadline}</p>
                   </div>
                   <div className="button-row">

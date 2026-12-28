@@ -6,7 +6,7 @@ import { SandipCrest } from "./SharedUI.jsx";
 
 const LOCKED_ROLE = import.meta.env.VITE_PORTAL_ROLE || null;
 
-export function Login({ onSignIn }) {
+export function Login({ onSignIn, resolvedTheme = "dark", onToggleTheme }) {
   const [campus, setCampus] = useState("nashik");
   const [role, setRole] = useState(LOCKED_ROLE === "faculty" ? "faculty" : "student");
   const [username, setUsername] = useState("");
@@ -135,12 +135,27 @@ export function Login({ onSignIn }) {
           <footer>
             <span>© {new Date().getFullYear()} {university.name}</span>
             <span>Helpline · {university.helpline}</span>
-            <a href="./downloads/sandip-erp.apk" download="sandip-erp.apk" className="apk-pill">📱 Download Android APK</a>
+            <a href="./downloads/sandip-erp.apk" download="sandip-erp.apk" className="apk-pill">
+              <Icon name="fileText" />
+              <span>Android APK</span>
+            </a>
           </footer>
         </div>
 
         <form className="login-form" onSubmit={submit} noValidate>
-          <SandipCrest />
+          <div className="login-form-top">
+            <SandipCrest />
+            {onToggleTheme ? (
+              <button
+                type="button"
+                className="theme-btn"
+                aria-label={resolvedTheme === "dark" ? "Switch to warm paper theme" : "Switch to dark theme"}
+                onClick={onToggleTheme}
+              >
+                {resolvedTheme === "dark" ? "Paper" : "Dark"}
+              </button>
+            ) : null}
+          </div>
 
           <p className="secure">
             <Icon name="shield" /> Single Sign-On · {university.session}
@@ -307,6 +322,15 @@ export function Login({ onSignIn }) {
           </div>
         </form>
       </section>
+
+      <footer className="erp-footer login-footer">
+        <span className="mono">{university.name} ERP / Portfolio Edition</span>
+        <nav aria-label="Site links">
+          <a href="https://satyamkumar.me/" rel="noopener noreferrer">satyamkumar.me</a>
+          <a href="https://satyamkumar.me/privacy.html" rel="noopener noreferrer">Privacy</a>
+          <a href="https://satyamkumar.me/terms.html" rel="noopener noreferrer">Terms</a>
+        </nav>
+      </footer>
 
       <Modal
         open={resetOpen}

@@ -356,7 +356,7 @@ export function FacultyDesk({
                     : c
                 )
               );
-              onToast(`Published "${newMat.title}" — now visible in Student LMS!`);
+              onToast(`Published "${newMat.title}": now visible in Student LMS.`);
               setUploadCourse(null);
             }}
           >
@@ -401,7 +401,7 @@ export function FacultyDesk({
                     a.id === gradeTarget.id ? { ...a, status: "Graded", score: scoreNum } : a
                   )
                 );
-                onToast(`Awarded ${scoreNum}/${gradeTarget.maxMarks} — synced to Student Portal`);
+                onToast(`Awarded ${scoreNum}/${gradeTarget.maxMarks}: synced to Student Portal.`);
                 setGradeTarget(null);
               }}
             >
@@ -699,7 +699,7 @@ export function FacultyDesk({
                   className="primary slim"
                   onClick={() => {
                     setPublishedCia((prev) => ({ ...prev, [ciaCourse]: true }));
-                    onToast(`Published ${ciaCourse} internal marks — visible to students now.`);
+                    onToast(`Published ${ciaCourse} internal marks: visible to students now.`);
                   }}
                 >
                   Publish Marks
